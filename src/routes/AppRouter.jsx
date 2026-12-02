@@ -1,14 +1,58 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import ProtectedRoute from '../components/ProtectedRoute/ProtectedRoute.jsx'
+import LoadingState from '../components/LoadingState/LoadingState.jsx'
 import HomePage from '../pages/HomePage/HomePage.jsx'
-import DesignPage from '../pages/DesignPage/DesignPage.jsx'
+
+const LoginPage = lazy(() => import('../pages/LoginPage/LoginPage.jsx'))
+const RegistrationPage = lazy(() => import('../pages/RegistrationPage/RegistrationPage.jsx'))
+const DesignPage = lazy(() => import('../pages/DesignPage/DesignPage.jsx'))
+
+function RoleArea({ title, description }) {
+  return (
+    <section className="role-area" aria-labelledby="role-area-title">
+      <title>{title} · EventFlow</title>
+      <p className="home-section-kicker">EVENTFLOW</p>
+      <h1 id="role-area-title">{title}</h1>
+      <p>{description}</p>
+      <p>Esta sección se completará en el siguiente paso del proyecto.</p>
+    </section>
+  )
+}
 
 function AppRouter() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/design" element={<DesignPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <Suspense fallback={<LoadingState label="Cargando pantalla" />}>
+      <Routes>
+        <Route path="/" element={<ProtectedRoute allowedRoles={['attendee']}><HomePage /></ProtectedRoute>} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/registro" element={<RegistrationPage />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={['organizer']}>
+              <RoleArea
+                title="Panel de organización"
+                description="Aquí podrás crear eventos y revisar sus participantes."
+              />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/staff"
+          element={
+            <ProtectedRoute allowedRoles={['staff']}>
+              <RoleArea
+                title="Acceso de staff"
+                description="Aquí podrás seleccionar un evento y validar sus entradas."
+              />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/design" element={<DesignPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   )
 }
 

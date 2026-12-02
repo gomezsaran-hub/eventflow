@@ -1,7 +1,14 @@
-import { Link, useLocation } from 'react-router'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { useAuth } from '../../state/AuthContext.jsx'
+import Alert from '../Alert/Alert.jsx'
 import './NavBar.css'
 
 const navigationByRole = {
+  guest: [
+    { label: 'Iniciar sesión', to: '/login', icon: 'login' },
+    { label: 'Crear cuenta', to: '/registro', icon: 'account' },
+  ],
   attendee: [
     { label: 'Explorar', to: '/', icon: 'explore' },
     { label: 'Mis entradas', to: '/mis-entradas', icon: 'ticket' },
@@ -11,6 +18,7 @@ const navigationByRole = {
 }
 
 const roleLabels = {
+  guest: 'Invitado',
   attendee: 'Asistente',
   organizer: 'Organizador',
   staff: 'Staff',
@@ -42,6 +50,24 @@ function NavIcon({ name }) {
         <path d="M7 12h10M12 7v10" />
       </>
     ),
+    login: (
+      <>
+        <path d="M10 17l5-5-5-5M15 12H3" />
+        <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+      </>
+    ),
+    account: (
+      <>
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M3 20v-1a6 6 0 0 1 12 0v1M19 8v6m-3-3h6" />
+      </>
+    ),
+    logout: (
+      <>
+        <path d="M14 17l5-5-5-5m5 5H8" />
+        <path d="M11 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" />
+      </>
+    ),
   }
 
   return (
@@ -61,9 +87,15 @@ function NavIcon({ name }) {
   )
 }
 
-function NavBar({ role = 'attendee', preview = false }) {
+function NavBar({ role: previewRole, preview = false }) {
   const { pathname } = useLocation()
-  const links = navigationByRole[role] || navigationByRole.attendee
+  const navigate = useNavigate()
+  const auth = useAuth()
+  const [logoutError, setLogoutError] = useState('')
+  const isAuthenticated = preview ? Boolean(previewRole) : auth.isAuthenticated
+  const role = preview ? previewRole : auth.role
+  const visibleRole = role || 'guest'
+  const links = navigationByRole[visibleRole] || navigationByRole.guest
   const classes = ['nav-bar', preview ? 'nav-bar--preview' : ''].filter(Boolean).join(' ')
 
   function isActive(to) {
@@ -88,16 +120,49 @@ function NavBar({ role = 'attendee', preview = false }) {
     )
   }
 
+  async function handleLogout() {
+    setLogoutError('')
+    try {
+      await auth.signOut()
+      navigate('/login', { replace: true })
+    } catch (error) {
+      setLogoutError(error.message)
+    }
+  }
+
   return (
     <header className={classes}>
       <div className="nav-bar__inner container">
-        <Link className="nav-bar__brand" to="/" aria-label="EventFlow, ir al inicio">
+        <Link
+          className="nav-bar__brand"
+          to={isAuthenticated ? '/' : '/login'}
+          aria-label={isAuthenticated ? 'EventFlow, ir al inicio' : 'EventFlow, iniciar sesión'}
+        >
           <span className="nav-bar__mark" aria-hidden="true">EF</span>
           <span>Event<span>Flow</span></span>
         </Link>
         {renderLinks('nav-bar__desktop-links', 'Navegación principal')}
-        <span className="nav-bar__role">{roleLabels[role] || roleLabels.attendee}</span>
+        <div className="nav-bar__actions">
+          <span className="nav-bar__role">{roleLabels[visibleRole] || roleLabels.guest}</span>
+          {isAuthenticated && !preview && (
+            <button
+              className="nav-bar__logout"
+              type="button"
+              onClick={handleLogout}
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+            >
+              <NavIcon name="logout" />
+              <span>Cerrar sesión</span>
+            </button>
+          )}
+        </div>
       </div>
+      {logoutError && !preview && (
+        <div className="nav-bar__error container">
+          <Alert variant="error" title="No se pudo cerrar sesión">{logoutError}</Alert>
+        </div>
+      )}
       {renderLinks('nav-bar__mobile-links', 'Navegación móvil')}
     </header>
   )

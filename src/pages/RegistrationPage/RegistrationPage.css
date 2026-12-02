@@ -1,0 +1,105 @@
+.registration-page .auth-card {
+  width: min(100%, 34rem);
+}
+
+.role-picker {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.role-picker legend {
+  margin-bottom: var(--space-1);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 750;
+}
+
+.role-picker__options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.role-picker__option {
+  position: relative;
+  display: flex;
+  min-height: 4.25rem;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.role-picker__option:hover {
+  border-color: #d7aaa0;
+}
+
+.role-picker__option--selected {
+  border-color: var(--color-primary);
+  background: #fff9f6;
+  box-shadow: 0 0 0 2px rgb(185 56 42 / 0.08);
+}
+
+.role-picker__option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.role-picker__radio {
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 1.25rem;
+  place-items: center;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 50%;
+}
+
+.role-picker__option--selected .role-picker__radio {
+  border-color: var(--color-primary);
+}
+
+.role-picker__option--selected .role-picker__radio::after {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  content: "";
+}
+
+.role-picker__option:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.role-picker__option > span:last-child {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.role-picker__option strong {
+  font-size: var(--font-size-sm);
+}
+
+.role-picker__description {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.registration-page .auth-card__switch a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-weight: 750;
+}

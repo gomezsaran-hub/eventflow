@@ -90,6 +90,49 @@
   font-weight: 700;
 }
 
+.nav-bar__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nav-bar__logout {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 650;
+  transition:
+    border-color var(--motion-fast),
+    color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.nav-bar__logout:hover {
+  border-color: #e4b7ae;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.nav-bar__logout .nav-bar__icon {
+  flex: 0 0 1.25rem;
+}
+
+.nav-bar__error {
+  padding-bottom: var(--space-3);
+}
+
 .nav-bar__mobile-links {
   display: none;
 }
@@ -120,8 +163,8 @@
   .nav-bar__inner {
     width: 100%;
     min-height: 4rem;
-    gap: var(--space-3);
-    padding-inline: var(--space-3);
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
   }
 
   .nav-bar__brand {
@@ -138,11 +181,25 @@
     display: none;
   }
 
-  .nav-bar__role {
+  .nav-bar__actions {
     flex: 0 0 auto;
     margin-left: auto;
+    gap: 0.25rem;
+  }
+
+  .nav-bar__role {
     padding: 0.35rem 0.6rem;
     white-space: nowrap;
+  }
+
+  .nav-bar__logout {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0;
+  }
+
+  .nav-bar__logout > span {
+    display: none;
   }
 
   .nav-bar__mobile-links {
