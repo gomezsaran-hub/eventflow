@@ -1,0 +1,193 @@
+.event-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow var(--motion-medium),
+    transform var(--motion-medium),
+    border-color var(--motion-medium);
+}
+
+.event-card:hover {
+  transform: translateY(-3px);
+  border-color: #e7c2b9;
+  box-shadow: var(--shadow-md);
+}
+
+.event-card__image,
+.event-card__artwork {
+  width: 100%;
+  height: 11rem;
+  object-fit: cover;
+}
+
+.event-card__artwork {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: var(--space-4);
+  overflow: hidden;
+  background: linear-gradient(132deg, #eaa77a 0%, #d64d4b 52%, #543b71 100%);
+  color: #fff;
+  isolation: isolate;
+}
+
+.event-card:nth-child(3n + 2) .event-card__artwork {
+  background: linear-gradient(135deg, #e3b46d 0%, #d86f55 50%, #9f4d6c 100%);
+}
+
+.event-card:nth-child(3n) .event-card__artwork {
+  background: linear-gradient(135deg, #72a58d 0%, #446d7c 52%, #34395f 100%);
+}
+
+.event-card__artwork-mark,
+.event-card__artwork-label {
+  position: relative;
+  z-index: 1;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+}
+
+.event-card__artwork-mark {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 0.7rem;
+  font-size: var(--font-size-sm);
+}
+
+.event-card__artwork-label {
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+}
+
+.event-card__artwork-orb {
+  position: absolute;
+  top: -3rem;
+  right: 2rem;
+  z-index: -1;
+  width: 12rem;
+  height: 12rem;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 50%;
+  background: rgb(255 229 194 / 0.35);
+  box-shadow:
+    0 0 0 1.5rem rgb(255 255 255 / 0.08),
+    0 0 0 3rem rgb(255 255 255 / 0.06);
+}
+
+.event-card__artwork-stripe {
+  position: absolute;
+  right: -2rem;
+  bottom: -5rem;
+  z-index: -1;
+  width: 120%;
+  height: 7rem;
+  border-radius: 50%;
+  background: rgb(35 28 62 / 0.26);
+  transform: rotate(-12deg);
+}
+
+.event-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-4);
+}
+
+.event-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.event-card__category {
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: #8f351f;
+  font-size: var(--font-size-xs);
+  font-weight: 750;
+}
+
+.event-card__date {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.event-card__title {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--font-size-lg);
+}
+
+.event-card__title a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.event-card__title a:hover {
+  color: var(--color-primary);
+}
+
+.event-card__description {
+  min-height: 3rem;
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+}
+
+.event-card__footer {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.event-card__location {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.event-card__location > span {
+  color: var(--color-primary);
+  font-size: var(--font-size-base);
+}
+
+.event-card__link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.event-card__link:hover {
+  color: var(--color-primary-hover);
+}
+
+.event-card__link > span {
+  transition: transform var(--motion-fast);
+}
+
+.event-card__link:hover > span {
+  transform: translateX(0.2rem);
+}

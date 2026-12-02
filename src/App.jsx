@@ -1,8 +1,6 @@
-import { Link } from 'react-router'
 import AppRouter from './routes/AppRouter.jsx'
+import NavBar from './components/NavBar/NavBar.jsx'
 
-// App define la estructura común a todas las pantallas (cabecera, contenido, pie).
-// Las rutas concretas viven en src/routes/AppRouter.jsx.
 function App() {
   return (
     <>
@@ -10,13 +8,7 @@ function App() {
         Saltar al contenido principal
       </a>
 
-      <header className="app-header">
-        <div className="container">
-          <Link to="/" className="app-header__brand">
-            Starter PWA
-          </Link>
-        </div>
-      </header>
+      <NavBar role="attendee" />
 
       <main id="main-content" className="container app-main" tabIndex="-1">
         <AppRouter />
@@ -24,7 +16,7 @@ function App() {
 
       <footer className="app-footer">
         <div className="container">
-          <p>Desarrollo Multiusuario / Multiplataforma</p>
+          <p>EventFlow · El ritmo de tu evento empieza en la entrada</p>
         </div>
       </footer>
     </>

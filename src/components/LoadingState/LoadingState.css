@@ -1,0 +1,41 @@
+.loading-state {
+  width: 100%;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.loading-state__skeleton {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.loading-state__block {
+  display: block;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #edf0f3 20%, #f7f8f9 48%, #edf0f3 76%);
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.loading-state__block--title {
+  width: 48%;
+  height: 1.25rem;
+  margin-bottom: var(--space-2);
+}
+
+.loading-state__block--line {
+  width: 100%;
+  height: 0.75rem;
+}
+
+.loading-state__block--short {
+  width: 67%;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}

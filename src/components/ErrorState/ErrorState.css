@@ -1,0 +1,10 @@
+.error-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-5);
+  border: 1px solid #f1d9d6;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}

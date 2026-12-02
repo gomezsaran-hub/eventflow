@@ -1,0 +1,35 @@
+.empty-state {
+  display: grid;
+  justify-items: center;
+  padding: clamp(var(--space-5), 6vw, var(--space-8));
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.empty-state__mark {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  margin-bottom: var(--space-4);
+  border: 1px solid #f1d8d1;
+  border-radius: 1.1rem;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 850;
+  letter-spacing: -0.08em;
+}
+
+.empty-state h2 {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-lg);
+}
+
+.empty-state p {
+  max-width: 30rem;
+  margin-bottom: var(--space-5);
+  color: var(--color-text-muted);
+}

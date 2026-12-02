@@ -187,7 +187,17 @@ Así, si cambia la consulta, solo modificas el servicio, no todas las pantallas.
 
 ---
 
-## 7. Funcionalidades para más adelante
+## 7. Roles de EventFlow
+
+EventFlow guarda el rol seleccionado (`attendee`, `organizer` o `staff`) en `user_metadata.role` al registrarse. Las políticas RLS lo consultan desde el JWT para aplicar permisos. Por simplicidad académica, este rol es autodeclarado y no demuestra por sí mismo la identidad ni la autorización real de una persona.
+
+En una aplicación de producción, no confíes en un rol que el usuario puede modificar: guarda los permisos en `app_metadata` (administrada desde un entorno seguro del servidor) o en una tabla de perfiles cuyos cambios solo pueda realizar el servidor.
+
+Los eventos incluyen `staff_ids`, una lista de UUID de usuarios staff asignados. RLS y `check_in_ticket` limitan la lectura de entradas y la validación a los eventos asignados; el organizador propietario también puede validar las entradas de su evento.
+
+---
+
+## 8. Funcionalidades para más adelante
 
 Estas funcionalidades **no están configuradas** en el starter. Agrégalas **solo** si tu proyecto realmente las necesita.
 
