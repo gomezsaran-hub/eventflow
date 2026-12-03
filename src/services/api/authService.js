@@ -1,7 +1,5 @@
 import { getSupabaseClient } from '../../lib/supabaseClient.js'
 
-const VALID_ROLES = ['attendee', 'organizer', 'staff']
-
 function getErrorMessage(error) {
   const message = error?.message || 'Error desconocido de autenticación.'
   const normalizedMessage = message.toLowerCase()
@@ -25,18 +23,13 @@ function getErrorMessage(error) {
   return message
 }
 
-export async function registerWithEmail({ email, password, fullName, role }) {
-  if (!VALID_ROLES.includes(role)) {
-    throw new Error('Selecciona un tipo de cuenta válido.')
-  }
-
+export async function registerWithEmail({ email, password, fullName }) {
   const { data, error } = await getSupabaseClient().auth.signUp({
     email,
     password,
     options: {
       data: {
         full_name: fullName.trim(),
-        role,
       },
     },
   })

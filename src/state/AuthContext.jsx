@@ -66,7 +66,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const user = session?.user ?? null
-  const candidateRole = user?.user_metadata?.role
+  const candidateRole = user?.app_metadata?.role
   const role = VALID_ROLES.includes(candidateRole) ? candidateRole : null
 
   const value = useMemo(

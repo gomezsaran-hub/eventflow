@@ -354,6 +354,67 @@
   font-weight: 750;
 }
 
+.admin-event-form__staff-add {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.admin-event-form__staff-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-event-form__staff-list li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #faf8f6;
+  font-size: var(--font-size-sm);
+}
+
+.admin-event-form__staff-list li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-event-form__remove-staff {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  flex: 0 0 auto;
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-danger);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 750;
+}
+
+.admin-event-form__remove-staff:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+}
+
+.admin-event-form__remove-staff:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.admin-event-form__no-staff {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 .admin-event-form__time-selects {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

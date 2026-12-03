@@ -3,6 +3,7 @@ import Alert from '../../components/Alert/Alert.jsx'
 import Button from '../../components/Button/Button.jsx'
 import FormField from '../../components/FormField/FormField.jsx'
 import { venues } from '../../data/venues.js'
+import { findStaffByEmail } from '../../services/api/staffService.js'
 import {
   createBogotaDateTimeIso,
   formatDateTimeEsCo,
@@ -17,9 +18,9 @@ const STEPS = [
   'Cupo y equipo de acceso',
   'Revisión y publicar',
 ]
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MINUTES = ['00', '15', '30', '45']
 const ALL_CITIES = 'Todas las ciudades'
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function formatVenueLocation(venue) {
   return `${venue.nombre} — ${venue.direccion}, ${venue.ciudad} (${venue.tipo})`
@@ -48,15 +49,8 @@ function getInitialValues(event) {
     minute: timeParts?.minute || '00',
     period: timeParts?.period || 'PM',
     capacity: event?.capacity == null ? '' : String(event.capacity),
-    staff_ids: (event?.staff_ids || []).join('\n'),
+    staff: (event?.staff_ids || []).map((id) => ({ id, email: '' })),
   }
-}
-
-function getStaffIds(value) {
-  return value
-    .split(/[\n,;]+/)
-    .map((id) => id.trim())
-    .filter(Boolean)
 }
 
 function validateStep(values, step, now = new Date()) {
@@ -120,16 +114,9 @@ function validateStep(values, step, now = new Date()) {
 
   if (step === 3) {
     const capacity = values.capacity.trim()
-    const staffIds = getStaffIds(values.staff_ids)
 
     if (capacity && (!/^\d+$/.test(capacity) || Number(capacity) < 1 || Number(capacity) > 2147483647)) {
       errors.capacity = 'El aforo debe ser un entero entre 1 y 2.147.483.647.'
-    }
-
-    if (staffIds.some((id) => !UUID_PATTERN.test(id))) {
-      errors.staff_ids = 'Cada identificador debe ser un UUID válido. Pega uno por línea.'
-    } else if (new Set(staffIds).size !== staffIds.length) {
-      errors.staff_ids = 'Hay UUID repetidos. Deja cada integrante de staff una sola vez.'
     }
   }
 
@@ -156,6 +143,9 @@ function EventForm({ event, isOnline, isSaving, onSubmit, onCancel }) {
   const [submitError, setSubmitError] = useState('')
   const [venueSearch, setVenueSearch] = useState('')
   const [cityFilter, setCityFilter] = useState(ALL_CITIES)
+  const [staffEmail, setStaffEmail] = useState('')
+  const [isFindingStaff, setIsFindingStaff] = useState(false)
+  const [staffLookupError, setStaffLookupError] = useState('')
   const stepHeadingRef = useRef(null)
 
   const cities = useMemo(
@@ -194,6 +184,50 @@ function EventForm({ event, isOnline, isSaving, onSubmit, onCancel }) {
     }))
     setErrors((current) => ({ ...current, venueId: '', customLocation: '' }))
     setSubmitError('')
+  }
+
+  async function addStaffByEmail() {
+    const email = staffEmail.trim().toLowerCase()
+    setStaffLookupError('')
+
+    if (!EMAIL_PATTERN.test(email)) {
+      setStaffLookupError('Escribe un correo electrónico válido.')
+      return
+    }
+    if (!isOnline) {
+      setStaffLookupError('Conéctate a internet para buscar una cuenta staff.')
+      return
+    }
+
+    setIsFindingStaff(true)
+    try {
+      const id = await findStaffByEmail(email)
+      if (!id) {
+        setStaffLookupError('No encontramos una cuenta staff con ese correo. Verifica la dirección e inténtalo de nuevo.')
+        return
+      }
+      if (values.staff.some((member) => member.id === id)) {
+        setStaffLookupError('Esa persona ya está asignada a este evento.')
+        return
+      }
+
+      setValues((current) => ({
+        ...current,
+        staff: [...current.staff, { id, email }],
+      }))
+      setStaffEmail('')
+    } catch (error) {
+      setStaffLookupError(error.message)
+    } finally {
+      setIsFindingStaff(false)
+    }
+  }
+
+  function removeStaff(id) {
+    setValues((current) => ({
+      ...current,
+      staff: current.staff.filter((member) => member.id !== id),
+    }))
   }
 
   function handleNext() {
@@ -251,7 +285,7 @@ function EventForm({ event, isOnline, isSaving, onSubmit, onCancel }) {
       starts_at: startsAt,
       capacity: values.capacity.trim() ? Number(values.capacity) : null,
       image_url: values.image_url.trim() || null,
-      staff_ids: getStaffIds(values.staff_ids),
+      staff_ids: values.staff.map(({ id }) => id),
     }
 
     try {
@@ -468,16 +502,52 @@ function EventForm({ event, isOnline, isSaving, onSubmit, onCancel }) {
             error={errors.capacity}
           />
           <FormField
-            as="textarea"
-            label="Asignar staff"
-            name="staff_ids"
-            value={values.staff_ids}
-            onChange={updateField}
-            rows={4}
-            placeholder={'Ej.:\n550e8400-e29b-41d4-a716-446655440000'}
-            hint="Pega el UUID de cada persona con rol staff, uno por línea. También puedes separarlos con comas."
-            error={errors.staff_ids}
+            label="Correo de la persona de staff"
+            type="email"
+            value={staffEmail}
+            onChange={(eventChange) => {
+              setStaffEmail(eventChange.target.value)
+              setStaffLookupError('')
+            }}
+            placeholder="acceso@ejemplo.com"
+            hint="Ej.: acceso@ejemplo.com. La cuenta debe tener el rol staff asignado por un administrador."
           />
+          <div className="admin-event-form__staff-add">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={addStaffByEmail}
+              loading={isFindingStaff}
+              disabled={!isOnline}
+            >
+              Buscar y agregar staff
+            </Button>
+          </div>
+          {staffLookupError && (
+            <Alert variant="error" title="No se pudo agregar al staff">
+              {staffLookupError}
+            </Alert>
+          )}
+          {values.staff.length === 0 ? (
+            <p className="admin-event-form__no-staff">Todavía no has asignado personas al equipo de acceso.</p>
+          ) : (
+            <ul className="admin-event-form__staff-list" aria-label="Equipo de acceso asignado">
+              {values.staff.map((member) => (
+                <li key={member.id}>
+                  <span>{member.email || `Staff asignado · ${member.id.slice(0, 8)}…`}</span>
+                  <button
+                    className="admin-event-form__remove-staff"
+                    type="button"
+                    onClick={() => removeStaff(member.id)}
+                    disabled={isSaving || isFindingStaff}
+                    aria-label={`Quitar ${member.email || 'persona staff'}`}
+                  >
+                    Quitar
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )
     }
@@ -511,8 +581,8 @@ function EventForm({ event, isOnline, isSaving, onSubmit, onCancel }) {
           <div>
             <dt>Equipo de acceso</dt>
             <dd>
-              {getStaffIds(values.staff_ids).length
-                ? getStaffIds(values.staff_ids).join(', ')
+              {values.staff.length
+                ? values.staff.map((member) => member.email || `Staff · ${member.id.slice(0, 8)}…`).join(', ')
                 : 'No has asignado staff'}
             </dd>
           </div>
@@ -541,7 +611,7 @@ function EventForm({ event, isOnline, isSaving, onSubmit, onCancel }) {
             {event ? 'Actualiza los detalles' : 'Crea tu evento'}
           </h2>
         </div>
-        <Button variant="secondary" onClick={onCancel} disabled={isSaving}>
+        <Button variant="secondary" onClick={onCancel} disabled={isSaving || isFindingStaff}>
           Cancelar
         </Button>
       </header>
@@ -593,15 +663,15 @@ function EventForm({ event, isOnline, isSaving, onSubmit, onCancel }) {
         {renderStep()}
         <div className="admin-event-form__actions">
           {step > 0 && (
-            <Button variant="secondary" onClick={handleBack} disabled={isSaving}>
+            <Button variant="secondary" onClick={handleBack} disabled={isSaving || isFindingStaff}>
               Volver
             </Button>
           )}
-          <Button variant="secondary" onClick={onCancel} disabled={isSaving}>
+          <Button variant="secondary" onClick={onCancel} disabled={isSaving || isFindingStaff}>
             Cancelar
           </Button>
           {step < STEPS.length - 1 ? (
-            <Button onClick={handleNext} disabled={isSaving}>
+            <Button onClick={handleNext} disabled={isSaving || isFindingStaff}>
               Continuar
             </Button>
           ) : (

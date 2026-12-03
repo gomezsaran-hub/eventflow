@@ -81,6 +81,8 @@ UI
 
 En el panel, el catálogo estático `src/data/venues.js` guarda los lugares seleccionados como texto en `events.location`, sin tablas adicionales. Las fechas se interpretan en `America/Bogota` y `src/utils/dateFormatting.js` centraliza su formato para toda la app.
 
+La identidad vive en Supabase Auth y el rol autorizado (`attendee`, `organizer` o `staff`) se lee desde `user.app_metadata.role`, nunca desde `user_metadata`. El registro público asigna asistentes; la promoción de organizadores y staff se realiza desde un entorno administrativo. `staffService.js` consulta la RPC protegida `buscar_staff_por_correo` para resolver el correo a un usuario staff sin exponer la tabla interna `auth.users`.
+
 ```jsx
 import { useEffect, useState } from 'react'
 import { getItems } from '../../services/api/exampleService.js'

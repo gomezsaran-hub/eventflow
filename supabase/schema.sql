@@ -2,6 +2,30 @@
 
 create extension if not exists pgcrypto;
 
+create or replace function public.assign_default_app_role()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_role text;
+begin
+  v_role := new.raw_app_meta_data ->> 'role';
+  if v_role is null or v_role not in ('attendee', 'organizer', 'staff') then
+    new.raw_app_meta_data := coalesce(new.raw_app_meta_data, '{}'::jsonb)
+      || jsonb_build_object('role', 'attendee');
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists eventflow_assign_default_app_role on auth.users;
+create trigger eventflow_assign_default_app_role
+  before insert on auth.users
+  for each row execute function public.assign_default_app_role();
+
 create table public.events (
   id uuid primary key default gen_random_uuid(),
   title text not null,
@@ -63,7 +87,7 @@ create policy "Organizadores crean sus eventos"
   to authenticated
   with check (
     organizer_id = (select auth.uid())
-    and (select auth.jwt() -> 'user_metadata' ->> 'role') = 'organizer'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'organizer'
   );
 
 create policy "Organizadores editan sus eventos"
@@ -72,11 +96,11 @@ create policy "Organizadores editan sus eventos"
   to authenticated
   using (
     organizer_id = (select auth.uid())
-    and (select auth.jwt() -> 'user_metadata' ->> 'role') = 'organizer'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'organizer'
   )
   with check (
     organizer_id = (select auth.uid())
-    and (select auth.jwt() -> 'user_metadata' ->> 'role') = 'organizer'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'organizer'
   );
 
 create policy "Organizadores eliminan sus eventos"
@@ -85,7 +109,7 @@ create policy "Organizadores eliminan sus eventos"
   to authenticated
   using (
     organizer_id = (select auth.uid())
-    and (select auth.jwt() -> 'user_metadata' ->> 'role') = 'organizer'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'organizer'
   );
 
 create policy "Usuarios leen sus entradas y roles autorizados consultan eventos"
@@ -99,14 +123,14 @@ create policy "Usuarios leen sus entradas y roles autorizados consultan eventos"
       from public.events
       where events.id = tickets.event_id
         and events.organizer_id = (select auth.uid())
-        and (select auth.jwt() -> 'user_metadata' ->> 'role') = 'organizer'
+        and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'organizer'
     )
     or exists (
       select 1
       from public.events
       where events.id = tickets.event_id
         and (select auth.uid()) = any(events.staff_ids)
-        and (select auth.jwt() -> 'user_metadata' ->> 'role') = 'staff'
+        and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'staff'
     )
   );
 
@@ -116,7 +140,7 @@ create policy "Asistentes crean sus propias entradas"
   to authenticated
   with check (
     user_id = (select auth.uid())
-    and (select auth.jwt() -> 'user_metadata' ->> 'role') = 'attendee'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'attendee'
     and status = 'not_used'
     and checked_in_at is null
     and checked_in_by is null
@@ -128,7 +152,7 @@ create policy "Asistentes valoran entradas usadas de eventos ocurridos"
   to authenticated
   using (
     user_id = (select auth.uid())
-    and (select auth.jwt() -> 'user_metadata' ->> 'role') = 'attendee'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'attendee'
     and status = 'used'
     and exists (
       select 1
@@ -139,7 +163,7 @@ create policy "Asistentes valoran entradas usadas de eventos ocurridos"
   )
   with check (
     user_id = (select auth.uid())
-    and (select auth.jwt() -> 'user_metadata' ->> 'role') = 'attendee'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'attendee'
     and status = 'used'
     and exists (
       select 1
@@ -160,7 +184,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_role text;
@@ -173,7 +197,7 @@ begin
       using errcode = '42501';
   end if;
 
-  v_role := coalesce(auth.jwt() -> 'user_metadata' ->> 'role', '');
+  v_role := coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '');
   if v_role not in ('staff', 'organizer') then
     raise exception 'Solo el staff o el organizador puede validar entradas.'
       using errcode = '42501';
@@ -241,3 +265,37 @@ $$;
 
 revoke all on function public.check_in_ticket(uuid, uuid) from public, anon;
 grant execute on function public.check_in_ticket(uuid, uuid) to authenticated;
+
+create or replace function public.buscar_staff_por_correo(p_email text)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_staff_id uuid;
+begin
+  if auth.uid() is null
+    or (auth.jwt() -> 'app_metadata' ->> 'role') is distinct from 'organizer'
+  then
+    raise exception 'Solo un organizador puede buscar cuentas staff.'
+      using errcode = '42501';
+  end if;
+
+  if nullif(btrim(p_email), '') is null then
+    return null;
+  end if;
+
+  select users.id
+    into v_staff_id
+    from auth.users as users
+    where lower(users.email) = lower(btrim(p_email))
+      and users.raw_app_meta_data ->> 'role' = 'staff'
+    limit 1;
+
+  return v_staff_id;
+end;
+$$;
+
+revoke all on function public.buscar_staff_por_correo(text) from public, anon;
+grant execute on function public.buscar_staff_por_correo(text) to authenticated;

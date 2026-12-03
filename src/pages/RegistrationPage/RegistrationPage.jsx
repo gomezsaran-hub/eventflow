@@ -8,19 +8,12 @@ import { getRoleHomePath, useAuth } from '../../state/AuthContext.jsx'
 import { registerWithEmail } from '../../services/api/authService.js'
 import './RegistrationPage.css'
 
-const availableRoles = [
-  { value: 'attendee', label: 'Asistente', description: 'Descubre eventos y guarda tus entradas.' },
-  { value: 'organizer', label: 'Organizador', description: 'Crea eventos y revisa participantes.' },
-  { value: 'staff', label: 'Staff de acceso', description: 'Valida entradas el día del evento.' },
-]
-
 function RegistrationPage() {
   const { isAuthenticated, isLoading: isAuthLoading, role } = useAuth()
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [selectedRole, setSelectedRole] = useState('attendee')
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -61,7 +54,6 @@ function RegistrationPage() {
         email: email.trim(),
         password,
         fullName,
-        role: selectedRole,
       })
 
       if (session) {
@@ -93,7 +85,8 @@ function RegistrationPage() {
         <p className="auth-card__eyebrow">TU PRÓXIMA EXPERIENCIA TE ESPERA</p>
         <h1 id="registration-title">Crea tu cuenta</h1>
         <p className="auth-card__intro">
-          Elige cómo participar. Podrás encontrar eventos y entradas según tu perfil.
+          El registro público crea una cuenta de asistente. Los perfiles de organizador y staff los
+          asigna un administrador del proyecto.
         </p>
 
         {errorMessage && (
@@ -154,32 +147,6 @@ function RegistrationPage() {
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
           />
-          <fieldset className="role-picker">
-            <legend>Quiero participar como</legend>
-            <div className="role-picker__options">
-              {availableRoles.map(({ value, label, description }) => (
-                <label
-                  className={`role-picker__option${selectedRole === value ? ' role-picker__option--selected' : ''}`}
-                  htmlFor={`role-${value}`}
-                  key={value}
-                >
-                  <input
-                    id={`role-${value}`}
-                    type="radio"
-                    name="role"
-                    value={value}
-                    checked={selectedRole === value}
-                    onChange={() => setSelectedRole(value)}
-                  />
-                  <span className="role-picker__radio" aria-hidden="true" />
-                  <span>
-                    <strong>{label}</strong>
-                    <span className="role-picker__description">{description}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
           <Button className="auth-form__submit" type="submit" loading={isSubmitting}>
             Crear cuenta
           </Button>

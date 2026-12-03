@@ -187,13 +187,33 @@ Así, si cambia la consulta, solo modificas el servicio, no todas las pantallas.
 
 ---
 
-## 7. Roles de EventFlow
+## 7. Roles y SQL de EventFlow
 
-EventFlow guarda el rol seleccionado (`attendee`, `organizer` o `staff`) en `user_metadata.role` al registrarse. Las políticas RLS lo consultan desde el JWT para aplicar permisos. Por simplicidad académica, este rol es autodeclarado y no demuestra por sí mismo la identidad ni la autorización real de una persona.
+El rol se guarda en `app_metadata.role`, un campo administrado por el servidor, no en `user_metadata` editable por el usuario. El registro público siempre crea asistentes (`attendee`); no permite elegir `organizer` ni `staff`. Un trigger en `supabase/schema.sql` asigna `attendee` si una cuenta nueva no tiene un rol administrado válido. Las políticas RLS y las funciones `check_in_ticket` y `buscar_staff_por_correo` verifican el rol en los claims `app_metadata` del JWT.
 
-En una aplicación de producción, no confíes en un rol que el usuario puede modificar: guarda los permisos en `app_metadata` (administrada desde un entorno seguro del servidor) o en una tabla de perfiles cuyos cambios solo pueda realizar el servidor.
+### Instalación inicial
 
-Los eventos incluyen `staff_ids`, una lista de UUID de usuarios staff asignados. RLS y `check_in_ticket` limitan la lectura de entradas y la validación a los eventos asignados; el organizador propietario también puede validar las entradas de su evento.
+Para una base de datos nueva:
+
+1. En Supabase abre **SQL Editor → New query**.
+2. Copia el contenido completo de `supabase/schema.sql` y pulsa **Run** una sola vez. Esto crea tablas, RLS, funciones y el trigger de rol predeterminado.
+3. Si quieres los eventos de demostración, asegúrate de tener un organizador asignado por un administrador y ejecuta `supabase/seed.sql`.
+
+### Migrar una base ya existente
+
+Si ya instalaste el esquema anterior, **no vuelvas a ejecutar `schema.sql`**: sus tablas ya existen. En su lugar:
+
+1. Abre **SQL Editor → New query**.
+2. Copia todo `supabase/migracion_roles.sql` y pulsa **Run**. La migración copia únicamente los roles antiguos `attendee` a `app_metadata`, actualiza las políticas RLS y reemplaza las funciones de check-in y búsqueda.
+3. Revisa el resultado de la consulta final: lista las cuentas cuyo rol antiguo era `organizer` o `staff`. Esos roles no se migran automáticamente porque antes podían autodeclararse.
+4. Verifica cada cuenta privilegiada. Solo después, promuévela manualmente con uno de los `UPDATE` de ejemplo comentados al final del archivo, usando el correo correcto y el rol autorizado. Ejecuta cada `UPDATE` por separado en SQL Editor.
+5. Cierra sesión y vuelve a entrar en EventFlow para renovar el JWT y cargar los claims actualizados de `app_metadata`.
+
+Las cuentas nuevas se registran como asistentes. Para autorizar un organizador o un miembro del staff, usa SQL Editor como administrador y modifica `auth.users.raw_app_meta_data`; nunca expongas una clave secreta de Supabase en el navegador.
+
+### Asignar staff a un evento
+
+El organizador escribe el correo de la cuenta en el paso **Equipo de acceso**. La app llama a `buscar_staff_por_correo(p_email text)`, una función `SECURITY DEFINER` que solo permite llamadas de usuarios autenticados cuyo `app_metadata.role` sea `organizer`; devuelve únicamente el UUID de una cuenta cuyo rol administrado sea `staff`. Al guardar el evento, ese UUID se almacena en `events.staff_ids`. La lectura y el check-in de entradas siguen restringidos al staff asignado y al organizador propietario.
 
 ---
 

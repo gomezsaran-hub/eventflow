@@ -1,6 +1,6 @@
--- Datos de demostración. Registra primero un usuario con rol organizer.
+-- Datos de demostración. Un administrador debe asignar primero el rol organizer.
 -- Los eventos se asignan al primer usuario organizer existente.
--- staff_ids se puede completar con UUID de usuarios cuyo rol sea staff.
+-- staff_ids se puede completar con UUID de usuarios cuyo app_metadata.role sea staff.
 
 do $$
 declare
@@ -9,12 +9,12 @@ begin
   select id
     into v_organizer_id
     from auth.users
-    where raw_user_meta_data ->> 'role' = 'organizer'
+    where raw_app_meta_data ->> 'role' = 'organizer'
     order by created_at
     limit 1;
 
   if v_organizer_id is null then
-    raise exception 'Registra primero un usuario con rol organizer y vuelve a ejecutar seed.sql.';
+    raise exception 'Un administrador debe asignar primero el rol organizer y volver a ejecutar seed.sql.';
   end if;
 
   insert into public.events (

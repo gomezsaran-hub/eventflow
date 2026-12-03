@@ -8,7 +8,7 @@ async function getOrganizer(supabase, action) {
   if (error) {
     throw new Error(`No se pudo verificar la sesión: ${error.message}`)
   }
-  if (!user || user.user_metadata?.role !== 'organizer') {
+  if (!user || user.app_metadata?.role !== 'organizer') {
     throw new Error(`Debes iniciar sesión como organizador para ${action}.`)
   }
 

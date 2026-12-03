@@ -116,7 +116,7 @@ export async function getEventParticipants(eventId) {
 export async function getOrganizerEventParticipants(eventId) {
   const supabase = getSupabaseClient()
   const user = await getAuthenticatedUser(supabase, 'consultar los participantes')
-  if (user.user_metadata?.role !== 'organizer') {
+  if (user.app_metadata?.role !== 'organizer') {
     throw new Error('Debes iniciar sesión como organizador para consultar los participantes.')
   }
 

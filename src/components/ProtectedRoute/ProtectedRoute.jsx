@@ -19,7 +19,7 @@ function ProtectedRoute({ allowedRoles = [], children }) {
     return (
       <ErrorState
         title="Tu cuenta no tiene un rol válido"
-        message="Cierra sesión y crea una cuenta seleccionando asistente, organizador o staff."
+        message="Un administrador debe asignar un rol válido a tu cuenta antes de que puedas acceder."
       />
     )
   }
