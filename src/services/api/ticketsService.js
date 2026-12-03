@@ -1,6 +1,7 @@
 import { getSupabaseClient } from '../../lib/supabaseClient.js'
 
 const TABLE_NAME = 'tickets'
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 async function getAuthenticatedUser(supabase, actionDescription) {
   const { data: { user }, error } = await supabase.auth.getUser()
@@ -148,12 +149,27 @@ export async function getOrganizerEventParticipants(eventId) {
 }
 
 export async function checkInTicket(qrCode, eventId) {
+  if (!navigator.onLine) {
+    throw new Error('Sin conexión: no se puede validar, reintenta cuando vuelva la red.')
+  }
+
+  const normalizedQrCode = String(qrCode || '').trim()
+  if (!UUID_PATTERN.test(normalizedQrCode)) {
+    throw new Error('El código de la entrada no tiene un formato válido.')
+  }
+  if (!UUID_PATTERN.test(String(eventId || ''))) {
+    throw new Error('El evento que intentas validar no tiene un identificador válido.')
+  }
+
   const { data, error } = await getSupabaseClient().rpc('check_in_ticket', {
-    p_qr_code: qrCode,
+    p_qr_code: normalizedQrCode,
     p_event_id: eventId,
   })
 
   if (error) {
+    if (error.code === '42501') {
+      throw new Error('No tienes permiso para validar entradas de este evento.')
+    }
     throw new Error(`No se pudo validar la entrada: ${error.message}`)
   }
   if (!data?.length) {

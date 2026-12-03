@@ -15,18 +15,8 @@ const AdminPage = lazy(() => import('../pages/AdminPage/AdminPage.jsx'))
 const AdminParticipantsPage = lazy(() =>
   import('../pages/AdminParticipantsPage/AdminParticipantsPage.jsx'),
 )
-
-function RoleArea({ title, description }) {
-  return (
-    <section className="role-area" aria-labelledby="role-area-title">
-      <title>{title} · EventFlow</title>
-      <p className="home-section-kicker">EVENTFLOW</p>
-      <h1 id="role-area-title">{title}</h1>
-      <p>{description}</p>
-      <p>Esta sección se completará en el siguiente paso del proyecto.</p>
-    </section>
-  )
-}
+const StaffEventsPage = lazy(() => import('../pages/StaffEventsPage/StaffEventsPage.jsx'))
+const StaffScannerPage = lazy(() => import('../pages/StaffScannerPage/StaffScannerPage.jsx'))
 
 function AppRouter() {
   return (
@@ -87,10 +77,15 @@ function AppRouter() {
           path="/staff"
           element={
             <ProtectedRoute allowedRoles={['staff']}>
-              <RoleArea
-                title="Acceso de staff"
-                description="Aquí podrás seleccionar un evento y validar sus entradas."
-              />
+              <StaffEventsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/staff/escaner/:eventId"
+          element={
+            <ProtectedRoute allowedRoles={['staff']}>
+              <StaffScannerPage />
             </ProtectedRoute>
           }
         />

@@ -213,7 +213,7 @@ Las cuentas nuevas se registran como asistentes. Para autorizar un organizador o
 
 ### Asignar staff a un evento
 
-El organizador escribe el correo de la cuenta en el paso **Equipo de acceso**. La app llama a `buscar_staff_por_correo(p_email text)`, una función `SECURITY DEFINER` que solo permite llamadas de usuarios autenticados cuyo `app_metadata.role` sea `organizer`; devuelve únicamente el UUID de una cuenta cuyo rol administrado sea `staff`. Al guardar el evento, ese UUID se almacena en `events.staff_ids`. La lectura y el check-in de entradas siguen restringidos al staff asignado y al organizador propietario.
+El organizador escribe el correo de la cuenta en el paso **Equipo de acceso**. La app llama a `buscar_staff_por_correo(p_email text)`, una función `SECURITY DEFINER` que solo permite llamadas de usuarios autenticados cuyo `app_metadata.role` sea `organizer`; devuelve solo el UUID y el nombre de una cuenta cuyo rol administrado sea `staff` (no devuelve el correo ni otros datos de `auth.users`). La app consume esa fila y el organizador guarda el UUID en `events.staff_ids`. La lectura y el check-in de entradas siguen restringidos al staff asignado y al organizador propietario.
 
 ---
 

@@ -15,6 +15,19 @@ async function getOrganizer(supabase, action) {
   return user
 }
 
+async function getStaffUser(supabase, action) {
+  const { data: { user }, error } = await supabase.auth.getUser()
+
+  if (error) {
+    throw new Error(`No se pudo verificar la sesión: ${error.message}`)
+  }
+  if (!user || user.app_metadata?.role !== 'staff') {
+    throw new Error(`Debes iniciar sesión como staff para ${action}.`)
+  }
+
+  return user
+}
+
 function assertOnline(action) {
   if (!navigator.onLine) {
     throw new Error(`Necesitas conexión a internet para ${action}.`)
@@ -70,6 +83,42 @@ export async function getOrganizerEvents() {
 
   if (error) {
     throw new Error(`No se pudieron cargar tus eventos: ${error.message}`)
+  }
+
+  return data
+}
+
+export async function getStaffEvents() {
+  const supabase = getSupabaseClient()
+  const user = await getStaffUser(supabase, 'consultar tus eventos asignados')
+  const { data, error } = await supabase
+    .from(TABLE_NAME)
+    .select('id, title, description, location, starts_at, image_url, capacity')
+    .contains('staff_ids', [user.id])
+    .order('starts_at', { ascending: true })
+
+  if (error) {
+    throw new Error(`No se pudieron cargar tus eventos asignados: ${error.message}`)
+  }
+
+  return data
+}
+
+export async function getStaffEvent(eventId) {
+  const supabase = getSupabaseClient()
+  const user = await getStaffUser(supabase, 'consultar este evento')
+  const { data, error } = await supabase
+    .from(TABLE_NAME)
+    .select('id, title, description, location, starts_at')
+    .eq('id', eventId)
+    .contains('staff_ids', [user.id])
+    .maybeSingle()
+
+  if (error) {
+    throw new Error(`No se pudo cargar el evento: ${error.message}`)
+  }
+  if (!data) {
+    throw new Error('Este evento no está asignado a tu cuenta de staff.')
   }
 
   return data

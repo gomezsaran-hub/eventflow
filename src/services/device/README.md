@@ -7,6 +7,7 @@ Aquí se envuelven las **Web APIs** del navegador que acceden al hardware: cáma
 | Archivo | Web API | Funciones |
 |---|---|---|
 | `cameraService.js` | `navigator.mediaDevices.getUserMedia` | `isCameraAvailable()`, `requestCameraStream()`, `stopCameraStream()` |
+| `qrScannerService.js` | `html5-qrcode` | `getQrScannerAvailability()`, `createQrScanner()` |
 | `geolocationService.js` | `navigator.geolocation` | `isGeolocationAvailable()`, `getCurrentPosition()` |
 
 Cada servicio:
@@ -68,3 +69,9 @@ function CameraPreview() {
 - Pide permisos **cuando el usuario realiza una acción** (pulsar un botón), no al abrir la app.
 - Muestra siempre un mensaje si la capacidad **no está disponible** o el permiso fue **denegado**.
 - Detecta capacidades (`isCameraAvailable()`), no sistemas operativos (ver `src/platform/README.md`).
+
+## Escáner QR de EventFlow
+
+El escáner de staff usa `html5-qrcode` para decodificar códigos QR en el navegador. `createQrScanner()` solicita la cámara solo cuando el usuario pulsa **Activar cámara** y devuelve un controlador con `start()` y `stop()`; la pantalla debe llamar `stop()` al salir para liberar el dispositivo. La biblioteca solo escanea: la validación del código se realiza en línea mediante `check_in_ticket`, nunca desde una copia local.
+
+La cámara requiere HTTPS o `http://localhost`. Si el permiso se deniega, el navegador no tiene cámara o el escáner falla, la pantalla mantiene la alternativa de escribir o pegar el UUID del QR.

@@ -83,6 +83,8 @@ En el panel, el catálogo estático `src/data/venues.js` guarda los lugares sele
 
 La identidad vive en Supabase Auth y el rol autorizado (`attendee`, `organizer` o `staff`) se lee desde `user.app_metadata.role`, nunca desde `user_metadata`. El registro público asigna asistentes; la promoción de organizadores y staff se realiza desde un entorno administrativo. `staffService.js` consulta la RPC protegida `buscar_staff_por_correo` para resolver el correo a un usuario staff sin exponer la tabla interna `auth.users`.
 
+El área `/staff` consulta solo eventos que incluyen al usuario en `events.staff_ids`. En `/staff/escaner/:eventId`, `qrScannerService.js` decodifica el QR con `html5-qrcode`, mientras `ticketsService.js` valida la entrada exclusivamente en línea mediante `check_in_ticket`; la cámara se detiene al salir de la pantalla.
+
 ```jsx
 import { useEffect, useState } from 'react'
 import { getItems } from '../../services/api/exampleService.js'
