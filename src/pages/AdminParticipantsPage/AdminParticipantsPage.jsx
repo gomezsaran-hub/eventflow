@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Button from '../../components/Button/Button.jsx'
 import EmptyState from '../../components/EmptyState/EmptyState.jsx'
@@ -17,32 +17,43 @@ const FILTERS = [
   { value: 'not_used', label: 'No utilizada' },
   { value: 'used', label: 'Utilizada' },
 ]
+const PAGE_SIZE = 50
 
 function AdminParticipantsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
   const [filter, setFilter] = useState('all')
-  const loadParticipants = useCallback(() => getOrganizerEventParticipants(id), [id])
+  const [page, setPage] = useState(0)
+  const loadParticipants = useCallback(
+    () => getOrganizerEventParticipants(id, { page, pageSize: PAGE_SIZE, status: filter }),
+    [filter, id, page],
+  )
   const {
     data,
     isLoading,
     errorMessage,
     isStale,
     refresh,
-  } = useOfflineQuery(`organizer:participants:${user?.id || 'organizer'}:${id}`, loadParticipants)
+  } = useOfflineQuery(
+    `organizer:participants:${user?.id || 'organizer'}:${id}:${filter}:${page}`,
+    loadParticipants,
+  )
 
   const participants = data?.participants || []
-  const checkedInCount = participants.filter((participant) => participant.status === 'used').length
-  const attendance = participants.length
-    ? Math.round((checkedInCount / participants.length) * 100)
+  const totalCount = data?.totalCount ?? 0
+  const filteredCount = data?.filteredCount ?? 0
+  const checkedInCount = data?.checkedInCount ?? 0
+  const pageCount = Math.max(1, Math.ceil(filteredCount / PAGE_SIZE))
+  const attendance = totalCount
+    ? Math.round((checkedInCount / totalCount) * 100)
     : 0
-  const visibleParticipants = useMemo(
-    () => filter === 'all'
-      ? participants
-      : participants.filter((participant) => participant.status === filter),
-    [filter, participants],
-  )
+
+  useEffect(() => {
+    if (data && page >= pageCount) {
+      setPage(pageCount - 1)
+    }
+  }, [data, page, pageCount])
 
   const actions = (
     <Button variant="secondary" onClick={refresh} loading={isLoading}>
@@ -81,7 +92,7 @@ function AdminParticipantsPage() {
           <section className="admin-participants__summary" aria-label="Resumen de asistencia">
             <div className="admin-participants__summary-copy">
               <span className="admin-participants__summary-label">Asistencia al evento</span>
-              <strong>{participants.length} inscritos <span>/</span> {checkedInCount} ingresaron</strong>
+              <strong>{totalCount} inscritos <span>/</span> {checkedInCount} ingresaron</strong>
             </div>
             <div
               className="admin-participants__progress"
@@ -108,7 +119,10 @@ function AdminParticipantsPage() {
                     className={`admin-participants__filter${filter === value ? ' admin-participants__filter--active' : ''}`}
                     type="button"
                     aria-pressed={filter === value}
-                    onClick={() => setFilter(value)}
+                    onClick={() => {
+                      setFilter(value)
+                      setPage(0)
+                    }}
                     key={value}
                   >
                     {label}
@@ -117,12 +131,12 @@ function AdminParticipantsPage() {
               </div>
             </div>
 
-            {participants.length === 0 ? (
+            {totalCount === 0 ? (
               <EmptyState
                 title="Todavía no hay inscritos"
                 description="Cuando alguien se registre, sus datos aparecerán aquí."
               />
-            ) : visibleParticipants.length === 0 ? (
+            ) : filteredCount === 0 ? (
               <p className="admin-participants__no-filter-results">
                 No hay participantes con el estado seleccionado.
               </p>
@@ -138,7 +152,7 @@ function AdminParticipantsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visibleParticipants.map((participant) => (
+                    {participants.map((participant) => (
                       <tr key={participant.id}>
                         <td data-label="Participante">{participant.attendee_name}</td>
                         <td data-label="Correo electrónico">
@@ -156,6 +170,32 @@ function AdminParticipantsPage() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+            {filteredCount > 0 && (
+              <div className="admin-participants__pagination">
+                <p aria-live="polite">
+                  Mostrando {participants.length} de {filteredCount}
+                  {filter === 'all' ? ' participantes' : ' con este estado'} · Página {page + 1} de {pageCount}
+                </p>
+                <div className="admin-participants__pagination-actions">
+                  <Button
+                    variant="secondary"
+                    onClick={() => setPage((current) => Math.max(0, current - 1))}
+                    disabled={page === 0 || isLoading}
+                    aria-label="Ver página anterior de participantes"
+                  >
+                    Anterior
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
+                    disabled={page >= pageCount - 1 || isLoading}
+                    aria-label="Ver página siguiente de participantes"
+                  >
+                    Siguiente
+                  </Button>
+                </div>
               </div>
             )}
           </section>

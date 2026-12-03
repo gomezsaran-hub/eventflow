@@ -1,4 +1,4 @@
-# Arquitectura del Starter PWA
+# Arquitectura de EventFlow
 
 > Los diagramas de este documento son **guías, no reglas absolutas**. Sirven para decidir *dónde* va cada cosa. Si un caso concreto no encaja, prioriza la claridad y explica tu decisión.
 
@@ -130,32 +130,7 @@ Camera / Geolocation
 
 En EventFlow, las consultas guardan su último resultado en `localStorage` mediante `useOfflineQuery` y `eventFlowStorage.js`. Esto permite mostrar datos posiblemente desactualizados sin conexión; **no** se encolan cambios para sincronizarlos después. En particular, el panel del organizador bloquea crear, editar y eliminar mientras no haya conexión.
 
-El patrón de sincronización de cambios pendientes que se plantea para una fase posterior sería:
-
-```
-Page
- ↓
-Storage
- ↓
-localStorage
-```
-
-Y posteriormente, cuando el proyecto necesite sincronizar:
-
-```
-local state
-↓
-pending sync
-↓
-Supabase
-```
-
-1. El usuario realiza un cambio sin conexión.
-2. El cambio se guarda en el **estado local** y en `localStorage` como **pendiente de sincronizar**.
-3. Cuando vuelve la conexión, un servicio envía los pendientes a **Supabase**.
-4. Aquí aplican las **reglas de resolución de conflictos** que diseñaste en la Fase 2.
-
-Este flujo se trabajará en clase. El starter deja preparado `src/storage/localStorageService.js`.
+Cuando vuelve la conexión, `useOfflineQuery` vuelve a consultar. Las inscripciones, cambios de eventos, valoraciones y validaciones de QR requieren conexión y se envían directamente a Supabase; no hay una cola local ni un proceso de resolución de conflictos. Consulta [DECISIONES.md](./DECISIONES.md) para el comportamiento detallado.
 
 ---
 

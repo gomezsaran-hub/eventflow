@@ -1,6 +1,7 @@
 import { getSupabaseClient } from '../../lib/supabaseClient.js'
 
 const TABLE_NAME = 'events'
+const EVENT_LIST_LIMIT = 100
 
 async function getOrganizer(supabase, action) {
   const { data: { user }, error } = await supabase.auth.getUser()
@@ -50,6 +51,7 @@ export async function getEvents() {
     .from(TABLE_NAME)
     .select('*')
     .order('starts_at', { ascending: true })
+    .limit(EVENT_LIST_LIMIT)
 
   if (error) {
     throw new Error(`No se pudieron cargar los eventos: ${error.message}`)
@@ -80,6 +82,7 @@ export async function getOrganizerEvents() {
     .select('*')
     .eq('organizer_id', user.id)
     .order('starts_at', { ascending: true })
+    .limit(EVENT_LIST_LIMIT)
 
   if (error) {
     throw new Error(`No se pudieron cargar tus eventos: ${error.message}`)
@@ -96,6 +99,7 @@ export async function getStaffEvents() {
     .select('id, title, description, location, starts_at, image_url, capacity')
     .contains('staff_ids', [user.id])
     .order('starts_at', { ascending: true })
+    .limit(EVENT_LIST_LIMIT)
 
   if (error) {
     throw new Error(`No se pudieron cargar tus eventos asignados: ${error.message}`)

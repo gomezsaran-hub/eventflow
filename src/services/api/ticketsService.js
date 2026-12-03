@@ -2,6 +2,8 @@ import { getSupabaseClient } from '../../lib/supabaseClient.js'
 
 const TABLE_NAME = 'tickets'
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const MY_TICKETS_LIMIT = 100
+const PARTICIPANTS_PAGE_SIZE = 50
 
 async function getAuthenticatedUser(supabase, actionDescription) {
   const { data: { user }, error } = await supabase.auth.getUser()
@@ -90,6 +92,7 @@ export async function getMyTickets() {
     .select('*, event:events(*)')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
+    .limit(MY_TICKETS_LIMIT)
 
   if (error) {
     throw new Error(`No se pudieron cargar tus entradas: ${error.message}`)
@@ -98,28 +101,21 @@ export async function getMyTickets() {
   return data
 }
 
-export async function getEventParticipants(eventId) {
-  const { data, error } = await getSupabaseClient()
-    .from(TABLE_NAME)
-    .select(
-      'id, attendee_name, attendee_email, status, checked_in_at, created_at, rating, rating_comment',
-    )
-    .eq('event_id', eventId)
-    .order('created_at', { ascending: true })
-
-  if (error) {
-    throw new Error(`No se pudieron cargar los participantes: ${error.message}`)
-  }
-
-  return data
-}
-
-export async function getOrganizerEventParticipants(eventId) {
+export async function getOrganizerEventParticipants(
+  eventId,
+  { page = 0, pageSize = PARTICIPANTS_PAGE_SIZE, status = 'all' } = {},
+) {
   const supabase = getSupabaseClient()
   const user = await getAuthenticatedUser(supabase, 'consultar los participantes')
   if (user.app_metadata?.role !== 'organizer') {
     throw new Error('Debes iniciar sesión como organizador para consultar los participantes.')
   }
+  if (!['all', 'not_used', 'used'].includes(status)) {
+    throw new Error('El filtro de estado de entrada no es válido.')
+  }
+
+  const safePage = Math.max(0, Math.floor(page))
+  const safePageSize = Math.min(100, Math.max(1, Math.floor(pageSize)))
 
   const { data: event, error: eventError } = await supabase
     .from('events')
@@ -135,17 +131,61 @@ export async function getOrganizerEventParticipants(eventId) {
     throw new Error('No encontramos este evento entre los que organizas.')
   }
 
-  const { data: participants, error } = await supabase
+  let participantsQuery = supabase
     .from(TABLE_NAME)
-    .select('id, attendee_name, attendee_email, status, checked_in_at, created_at')
+    .select('id, attendee_name, attendee_email, status, checked_in_at, created_at', {
+      count: 'exact',
+    })
     .eq('event_id', eventId)
     .order('created_at', { ascending: true })
+    .range(safePage * safePageSize, (safePage + 1) * safePageSize - 1)
+
+  if (status !== 'all') {
+    participantsQuery = participantsQuery.eq('status', status)
+  }
+
+  const checkedInCountQuery = supabase
+    .from(TABLE_NAME)
+    .select('id', { count: 'exact', head: true })
+    .eq('event_id', eventId)
+    .eq('status', 'used')
+
+  const totalCountQuery = status === 'all'
+    ? Promise.resolve(null)
+    : supabase
+      .from(TABLE_NAME)
+      .select('id', { count: 'exact', head: true })
+      .eq('event_id', eventId)
+
+  const [
+    { data: participants, error, count: filteredCount },
+    { count: checkedInCount, error: checkedInCountError },
+    totalCountResponse,
+  ] = await Promise.all([
+    participantsQuery,
+    checkedInCountQuery,
+    totalCountQuery,
+  ])
 
   if (error) {
     throw new Error(`No se pudieron cargar los participantes: ${error.message}`)
   }
+  if (checkedInCountError) {
+    throw new Error(`No se pudo calcular la asistencia: ${checkedInCountError.message}`)
+  }
+  if (totalCountResponse?.error) {
+    throw new Error(`No se pudo contar el total de participantes: ${totalCountResponse.error.message}`)
+  }
 
-  return { event, participants }
+  return {
+    event,
+    participants,
+    totalCount: status === 'all' ? filteredCount : totalCountResponse.count,
+    filteredCount,
+    checkedInCount,
+    page: safePage,
+    pageSize: safePageSize,
+  }
 }
 
 export async function checkInTicket(qrCode, eventId) {

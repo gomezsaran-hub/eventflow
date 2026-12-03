@@ -84,7 +84,7 @@ function GettingStarted({ onCreate }) {
   const steps = [
     ['01', 'Cuéntales qué vivirán', 'Escribe un nombre claro y una descripción que invite a participar.'],
     ['02', 'Elige dónde y cuándo', 'Selecciona un recinto del catálogo o agrega una dirección propia.'],
-    ['03', 'Prepara el acceso', 'Define el aforo si aplica y asigna los UUID del equipo de staff.'],
+    ['03', 'Prepara el acceso', 'Define el aforo si aplica y asigna al equipo de staff por correo.'],
   ]
 
   return (

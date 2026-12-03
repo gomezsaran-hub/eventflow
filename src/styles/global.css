@@ -18,7 +18,7 @@
   --color-surface-raised: #ffffff;
   --color-border: #e4e6eb;
   --color-border-strong: #c9ced8;
-  --color-focus: #eea933;
+  --color-focus: #9a5700;
   --color-success: #16764d;
   --color-success-soft: #e8f6ee;
   --color-warning: #9a5700;
@@ -146,9 +146,7 @@ textarea {
   outline-offset: 3px;
 }
 
-main:focus {
-  outline: none;
-}
+
 
 .container {
   width: min(100% - 2rem, 76rem);

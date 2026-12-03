@@ -1,19 +1,16 @@
 # Configurar Supabase
 
-> Supabase es **opcional**. El starter funciona sin él. Sigue esta guía solo cuando tu proyecto lo necesite.
+> EventFlow usa Supabase para la autenticación y los datos compartidos. Sigue esta guía para configurar el proyecto y sus variables locales.
 
 ## 1. ¿Cuándo necesito Supabase?
 
-**Utiliza Supabase** si tu proyecto necesita:
+En EventFlow, Supabase proporciona:
 
-- **persistencia remota:** los datos siguen existiendo aunque cierres el navegador o cambies de dispositivo;
-- **información compartida:** lo que crea un usuario lo ve otro;
-- **múltiples usuarios trabajando sobre los mismos datos**.
+- autenticación y perfiles con roles administrados;
+- eventos y entradas compartidos entre asistentes, organizadores y staff;
+- persistencia remota con políticas RLS.
 
-**No lo utilices** si tu proyecto solo necesita:
-
-- datos **temporales** → `useState`;
-- datos **locales** de un solo dispositivo → `src/storage/localStorageService.js`.
+La interfaz conserva cachés de lectura en el dispositivo para ofrecer un comportamiento limitado sin conexión; esas copias no reemplazan Supabase para las operaciones compartidas.
 
 ---
 
@@ -47,7 +44,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxxxxxx
 
 Reinicia el servidor (`Ctrl + C` y luego `npm run dev`). Vite solo lee las variables al arrancar.
 
-La página de inicio mostrará **"Supabase: configurado"**.
+Con las variables configuradas, las páginas podrán consultar Supabase. El indicador de conectividad muestra si el navegador detecta conexión de red.
 
 > `.env.local` está en `.gitignore` y **no se sube a GitHub**. Cada integrante del equipo crea su propio `.env.local`.
 
@@ -217,17 +214,15 @@ El organizador escribe el correo de la cuenta en el paso **Equipo de acceso**. L
 
 ---
 
-## 8. Funcionalidades para más adelante
-
-Estas funcionalidades **no están configuradas** en el starter. Agrégalas **solo** si tu proyecto realmente las necesita.
+## 8. Funcionalidades complementarias
 
 ### Supabase Auth (autenticación)
 
-Permite registro e inicio de sesión de usuarios. El curso **no depende** de autenticación. Si tu proyecto necesita identificar a cada usuario (por ejemplo, "cada usuario solo ve sus propias reservas"), consúltalo primero con el docente. Con Auth, las políticas RLS pueden usar `auth.uid()` para filtrar por usuario.
+EventFlow utiliza Supabase Auth para registro, inicio de sesión e identificación del usuario. La app asigna el rol público `attendee`; los roles privilegiados se asignan administrativamente a `app_metadata`. RLS utiliza `auth.uid()` y los claims del rol para limitar las operaciones.
 
 ### Supabase Realtime (tiempo real)
 
-Permite que varios usuarios reciban cambios **automáticamente**, sin recargar:
+Realtime no está habilitado en EventFlow. Si se habilitara, permitiría que varios usuarios recibieran cambios **automáticamente**, sin recargar:
 
 ```
 Usuario A
@@ -241,7 +236,7 @@ Realtime
 Usuario B recibe cambio
 ```
 
-Úsalo solo si tu diseño de la Fase 2 lo justifica. Muchas veces basta con volver a consultar los datos al abrir la pantalla o al pulsar "Actualizar".
+Actualmente la app vuelve a consultar al abrir la pantalla, pulsar **Actualizar** o recuperar la conexión; no recibe cambios en vivo.
 
 ### Edge Functions (lógica del lado servidor)
 

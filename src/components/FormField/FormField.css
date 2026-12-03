@@ -34,7 +34,7 @@ textarea.form-field__control {
 }
 
 .form-field__control::placeholder {
-  color: #7a8493;
+  color: #626d7d;
 }
 
 .form-field__control:hover:not(:disabled) {
@@ -43,7 +43,7 @@ textarea.form-field__control {
 
 .form-field__control:focus-visible {
   border-color: var(--color-primary);
-  outline: 3px solid rgb(238 169 51 / 0.3);
+  outline: 3px solid var(--color-focus);
   outline-offset: 1px;
 }
 
