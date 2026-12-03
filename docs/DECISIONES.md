@@ -27,9 +27,19 @@ El service worker precachea los recursos estáticos del build. No almacena ni si
 
 ## Conflictos y regla de resolución
 
-Como las escrituras sin conexión no se guardan en una cola, la aplicación no tiene un proceso para fusionar cambios offline ni resolverlos al reconectar. Tampoco detecta versiones ni conflictos de ediciones concurrentes. Si dos cambios en línea modifican los mismos campos, queda guardado el valor de la escritura que se aplique en último lugar en la base de datos; la aplicación no realiza una fusión.
+### Conflicto principal: dos validaciones de la misma entrada
 
-La política práctica es trabajar con el dato remoto actual: actualizar la vista antes de editar si se necesita la versión más reciente. RLS determina si la operación está autorizada; no es un mecanismo de resolución de conflictos.
+Dos dispositivos o pestañas del staff pueden intentar validar el mismo QR casi al mismo tiempo.
+
+**Regla: gana la primera validación que llega a la base de datos.** La función `check_in_ticket` solo actualiza la entrada si su estado todavía es `not_used`, en una única operación `UPDATE`. La primera recibe `ok`; la segunda ya no encuentra la entrada disponible y recibe `already_used`, con la hora del primer ingreso.
+
+La regla se aplica en el servidor y no depende de lo que muestre cada pantalla. Por eso el check-in exige conexión.
+
+### Otros casos
+
+- **Inscripción duplicada:** una restricción única por evento y usuario impide dos entradas.
+- **Ediciones simultáneas de un evento:** no se detectan; queda la última escritura.
+- **Cambios sin conexión:** no se encolan, así que no hay nada que fusionar al reconectar.
 
 ## Límites de consulta
 
