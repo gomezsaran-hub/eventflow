@@ -1,0 +1,213 @@
+.admin-page__toolbar,
+.admin-event-row__actions,
+.admin-event-row__confirm-actions,
+.admin-event-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.admin-page__toolbar .button {
+  white-space: nowrap;
+}
+
+.admin-page__eyebrow,
+.admin-event-form__eyebrow {
+  margin-bottom: var(--space-1);
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.admin-page__section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 var(--space-4);
+}
+
+.admin-page__section-heading h2 {
+  margin-bottom: 0;
+}
+
+.admin-page__count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.admin-page__event-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.admin-event-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-event-row__image {
+  width: 7rem;
+  height: 7rem;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.admin-event-row__image--placeholder {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 70% 30%, rgb(255 255 255 / 0.6), transparent 3rem),
+    var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 850;
+}
+
+.admin-event-row__main {
+  min-width: 0;
+}
+
+.admin-event-row__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.admin-event-row__heading h3 {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-lg);
+}
+
+.admin-event-row__meta,
+.admin-event-row__description {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.admin-event-row__meta {
+  margin-bottom: var(--space-2);
+}
+
+.admin-event-row__description {
+  margin-bottom: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.admin-event-row__capacity {
+  padding: 0.3rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: #f1f3f6;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.admin-event-row__confirm-actions {
+  margin-top: var(--space-3);
+}
+
+.admin-page__offline-delete {
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+}
+
+.admin-event-form {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  padding: clamp(var(--space-4), 4vw, var(--space-6));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.admin-event-form__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.admin-event-form__header h2 {
+  margin-bottom: 0;
+}
+
+.admin-event-form__fields {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.admin-event-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.admin-event-form__actions {
+  padding-top: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .admin-event-row {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .admin-event-row__image {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .admin-event-row__heading {
+    display: block;
+  }
+
+  .admin-event-row__capacity {
+    display: inline-flex;
+    margin-bottom: var(--space-2);
+  }
+
+  .admin-event-row__actions .button {
+    flex: 1 1 8rem;
+  }
+
+  .admin-event-form__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 380px) {
+  .admin-page__toolbar {
+    width: 100%;
+  }
+
+  .admin-page__toolbar .button {
+    flex: 1 1 auto;
+  }
+
+  .admin-page__section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-event-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-event-row__image {
+    width: 100%;
+    height: 8rem;
+  }
+}

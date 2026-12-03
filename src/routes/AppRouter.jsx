@@ -11,6 +11,10 @@ const EventDetailPage = lazy(() => import('../pages/EventDetailPage/EventDetailP
 const EnrollmentPage = lazy(() => import('../pages/EnrollmentPage/EnrollmentPage.jsx'))
 const MyTicketsPage = lazy(() => import('../pages/MyTicketsPage/MyTicketsPage.jsx'))
 const TicketPage = lazy(() => import('../pages/TicketPage/TicketPage.jsx'))
+const AdminPage = lazy(() => import('../pages/AdminPage/AdminPage.jsx'))
+const AdminParticipantsPage = lazy(() =>
+  import('../pages/AdminParticipantsPage/AdminParticipantsPage.jsx'),
+)
 
 function RoleArea({ title, description }) {
   return (
@@ -67,10 +71,15 @@ function AppRouter() {
           path="/admin"
           element={
             <ProtectedRoute allowedRoles={['organizer']}>
-              <RoleArea
-                title="Panel de organización"
-                description="Aquí podrás crear eventos y revisar sus participantes."
-              />
+              <AdminPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/eventos/:id/participantes"
+          element={
+            <ProtectedRoute allowedRoles={['organizer']}>
+              <AdminParticipantsPage />
             </ProtectedRoute>
           }
         />

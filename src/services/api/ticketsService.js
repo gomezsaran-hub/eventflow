@@ -2,7 +2,7 @@ import { getSupabaseClient } from '../../lib/supabaseClient.js'
 
 const TABLE_NAME = 'tickets'
 
-async function getAuthenticatedUserId(supabase, actionDescription) {
+async function getAuthenticatedUser(supabase, actionDescription) {
   const { data: { user }, error } = await supabase.auth.getUser()
 
   if (error) {
@@ -12,6 +12,11 @@ async function getAuthenticatedUserId(supabase, actionDescription) {
     throw new Error(`Debes iniciar sesión para ${actionDescription}.`)
   }
 
+  return user
+}
+
+async function getAuthenticatedUserId(supabase, actionDescription) {
+  const user = await getAuthenticatedUser(supabase, actionDescription)
   return user.id
 }
 
@@ -106,6 +111,40 @@ export async function getEventParticipants(eventId) {
   }
 
   return data
+}
+
+export async function getOrganizerEventParticipants(eventId) {
+  const supabase = getSupabaseClient()
+  const user = await getAuthenticatedUser(supabase, 'consultar los participantes')
+  if (user.user_metadata?.role !== 'organizer') {
+    throw new Error('Debes iniciar sesión como organizador para consultar los participantes.')
+  }
+
+  const { data: event, error: eventError } = await supabase
+    .from('events')
+    .select('id, title')
+    .eq('id', eventId)
+    .eq('organizer_id', user.id)
+    .maybeSingle()
+
+  if (eventError) {
+    throw new Error(`No se pudo verificar el evento: ${eventError.message}`)
+  }
+  if (!event) {
+    throw new Error('No encontramos este evento entre los que organizas.')
+  }
+
+  const { data: participants, error } = await supabase
+    .from(TABLE_NAME)
+    .select('id, attendee_name, attendee_email, status, checked_in_at, created_at')
+    .eq('event_id', eventId)
+    .order('created_at', { ascending: true })
+
+  if (error) {
+    throw new Error(`No se pudieron cargar los participantes: ${error.message}`)
+  }
+
+  return { event, participants }
 }
 
 export async function checkInTicket(qrCode, eventId) {

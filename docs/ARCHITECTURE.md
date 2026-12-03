@@ -122,7 +122,9 @@ Camera / Geolocation
 
 ## 4. Flujo offline y persistencia local
 
-Hoy:
+En EventFlow, las consultas guardan su último resultado en `localStorage` mediante `useOfflineQuery` y `eventFlowStorage.js`. Esto permite mostrar datos posiblemente desactualizados sin conexión; **no** se encolan cambios para sincronizarlos después. En particular, el panel del organizador bloquea crear, editar y eliminar mientras no haya conexión.
+
+El patrón de sincronización de cambios pendientes que se plantea para una fase posterior sería:
 
 ```
 Page
