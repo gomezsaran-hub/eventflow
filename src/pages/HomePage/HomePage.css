@@ -154,7 +154,7 @@
 
 .home-hero__ticket-art > span:first-child {
   z-index: 2;
-  font-size: 1.55rem;
+  font-size: clamp(1.05rem, 2vw, 1.55rem);
   font-weight: 850;
   letter-spacing: -0.025em;
 }
@@ -267,6 +267,12 @@
   margin-bottom: var(--space-4);
 }
 
+.home-events__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .home-section-kicker {
   margin-bottom: var(--space-2);
   font-size: var(--font-size-xs);
@@ -283,8 +289,13 @@
   font-size: var(--font-size-sm);
 }
 
-.home-page__preview-note {
-  margin-bottom: var(--space-5);
+.home-events__search {
+  width: min(100%, 34rem);
+  margin-bottom: var(--space-4);
+}
+
+.home-events > .alert {
+  margin-bottom: var(--space-4);
 }
 
 .home-events__grid {
@@ -349,6 +360,11 @@
   .home-events__heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .home-events__tools {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .home-events__grid {

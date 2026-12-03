@@ -30,7 +30,47 @@ export async function registerForEvent(eventId, attendeeName, attendeeEmail) {
     .single()
 
   if (error) {
-    throw new Error(`No se pudo completar la inscripción: ${error.message}`)
+    const registrationError = new Error(
+      error.code === '23505'
+        ? 'Ya tienes una entrada para este evento.'
+        : `No se pudo completar la inscripción: ${error.message}`,
+    )
+    registrationError.code = error.code
+    throw registrationError
+  }
+
+  return data
+}
+
+export async function findMyTicketForEvent(eventId) {
+  const supabase = getSupabaseClient()
+  const userId = await getAuthenticatedUserId(supabase, 'buscar tu entrada')
+  const { data, error } = await supabase
+    .from(TABLE_NAME)
+    .select('*, event:events(*)')
+    .eq('event_id', eventId)
+    .eq('user_id', userId)
+    .maybeSingle()
+
+  if (error) {
+    throw new Error(`No se pudo buscar tu entrada: ${error.message}`)
+  }
+
+  return data
+}
+
+export async function getMyTicket(ticketId) {
+  const supabase = getSupabaseClient()
+  const userId = await getAuthenticatedUserId(supabase, 'consultar tu entrada')
+  const { data, error } = await supabase
+    .from(TABLE_NAME)
+    .select('*, event:events(*)')
+    .eq('id', ticketId)
+    .eq('user_id', userId)
+    .single()
+
+  if (error) {
+    throw new Error(`No se pudo cargar la entrada: ${error.message}`)
   }
 
   return data

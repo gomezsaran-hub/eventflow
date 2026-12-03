@@ -20,6 +20,7 @@ Aquí tienes la configuración, la estructura de carpetas, la PWA y la preparaci
 | **React Router** | Navegación entre pantallas. |
 | **PWA** (`vite-plugin-pwa`) | Manifest, iconos, service worker e instalación. |
 | **Supabase** *(opcional)* | Backend para datos persistentes y compartidos entre usuarios. |
+| **qrcode.react** | Genera el QR SVG de cada entrada digital en el dispositivo. |
 
 Estilos con **CSS estándar** (Flexbox, Grid y media queries). Sin librerías visuales.
 

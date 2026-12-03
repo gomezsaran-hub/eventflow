@@ -4,7 +4,7 @@
 // Todos los proyectos que corren en http://localhost:5173 comparten el mismo
 // localStorage. El prefijo evita mezclar datos de proyectos distintos.
 // Cámbialo por el nombre de tu proyecto.
-const KEY_PREFIX = 'starter-pwa:'
+const KEY_PREFIX = 'eventflow:'
 
 export function saveItem(key, value) {
   try {

@@ -1,0 +1,78 @@
+.enrollment-page {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+.enrollment-page__back {
+  display: inline-flex;
+  width: min(100%, 34rem);
+  min-height: 2.75rem;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.enrollment-page__back:hover {
+  color: var(--color-primary);
+}
+
+.enrollment-card {
+  display: grid;
+  width: min(100%, 34rem);
+  gap: var(--space-5);
+  padding: clamp(var(--space-4), 6vw, var(--space-7));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.enrollment-card__heading h1 {
+  margin-bottom: var(--space-3);
+}
+
+.enrollment-card__heading > p:last-child {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.enrollment-card__heading > p:last-child strong {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+}
+
+.enrollment-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.enrollment-form__note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+}
+
+.enrollment-form__submit {
+  width: 100%;
+}
+
+.enrollment-confirmation {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+@media (max-width: 480px) {
+  .enrollment-card {
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+}

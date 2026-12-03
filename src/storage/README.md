@@ -18,7 +18,7 @@ const preferences = getItem('preferences', { theme: 'light' })
 removeItem('preferences')
 ```
 
-Todas las claves llevan el prefijo `starter-pwa:` para no mezclar datos con otros proyectos que también corren en `localhost`. **Cámbialo por el nombre de tu proyecto** en `localStorageService.js`.
+Todas las claves llevan el prefijo `eventflow:` para no mezclar datos con otros proyectos que también corren en `localhost`.
 
 ## ¿Cuándo usar localStorage?
 

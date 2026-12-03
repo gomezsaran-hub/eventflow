@@ -7,6 +7,10 @@ import HomePage from '../pages/HomePage/HomePage.jsx'
 const LoginPage = lazy(() => import('../pages/LoginPage/LoginPage.jsx'))
 const RegistrationPage = lazy(() => import('../pages/RegistrationPage/RegistrationPage.jsx'))
 const DesignPage = lazy(() => import('../pages/DesignPage/DesignPage.jsx'))
+const EventDetailPage = lazy(() => import('../pages/EventDetailPage/EventDetailPage.jsx'))
+const EnrollmentPage = lazy(() => import('../pages/EnrollmentPage/EnrollmentPage.jsx'))
+const MyTicketsPage = lazy(() => import('../pages/MyTicketsPage/MyTicketsPage.jsx'))
+const TicketPage = lazy(() => import('../pages/TicketPage/TicketPage.jsx'))
 
 function RoleArea({ title, description }) {
   return (
@@ -27,6 +31,38 @@ function AppRouter() {
         <Route path="/" element={<ProtectedRoute allowedRoles={['attendee']}><HomePage /></ProtectedRoute>} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegistrationPage />} />
+        <Route
+          path="/eventos/:id"
+          element={
+            <ProtectedRoute allowedRoles={['attendee']}>
+              <EventDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/eventos/:id/inscripcion"
+          element={
+            <ProtectedRoute allowedRoles={['attendee']}>
+              <EnrollmentPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mis-entradas"
+          element={
+            <ProtectedRoute allowedRoles={['attendee']}>
+              <MyTicketsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/entradas/:id"
+          element={
+            <ProtectedRoute allowedRoles={['attendee']}>
+              <TicketPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/admin"
           element={
