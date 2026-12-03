@@ -266,14 +266,16 @@ $$;
 revoke all on function public.check_in_ticket(uuid, uuid) from public, anon;
 grant execute on function public.check_in_ticket(uuid, uuid) to authenticated;
 
+drop function if exists public.buscar_staff_por_correo(text);
 create or replace function public.buscar_staff_por_correo(p_email text)
-returns uuid
+returns table (
+  id uuid,
+  full_name text
+)
 language plpgsql
 security definer
 set search_path = ''
 as $$
-declare
-  v_staff_id uuid;
 begin
   if auth.uid() is null
     or (auth.jwt() -> 'app_metadata' ->> 'role') is distinct from 'organizer'
@@ -283,17 +285,16 @@ begin
   end if;
 
   if nullif(btrim(p_email), '') is null then
-    return null;
+    return;
   end if;
 
-  select users.id
-    into v_staff_id
+  return query
+    select users.id,
+      coalesce(nullif(btrim(users.raw_user_meta_data ->> 'full_name'), ''), 'Staff')
     from auth.users as users
     where lower(users.email) = lower(btrim(p_email))
       and users.raw_app_meta_data ->> 'role' = 'staff'
     limit 1;
-
-  return v_staff_id;
 end;
 $$;
 

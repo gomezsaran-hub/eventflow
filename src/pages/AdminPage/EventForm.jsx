@@ -49,7 +49,7 @@ function getInitialValues(event) {
     minute: timeParts?.minute || '00',
     period: timeParts?.period || 'PM',
     capacity: event?.capacity == null ? '' : String(event.capacity),
-    staff: (event?.staff_ids || []).map((id) => ({ id, email: '' })),
+    staff: (event?.staff_ids || []).map((id) => ({ id, email: '', fullName: '' })),
   }
 }
 
@@ -201,19 +201,19 @@ function EventForm({ event, isOnline, isSaving, onSubmit, onCancel }) {
 
     setIsFindingStaff(true)
     try {
-      const id = await findStaffByEmail(email)
-      if (!id) {
+      const staffMember = await findStaffByEmail(email)
+      if (!staffMember) {
         setStaffLookupError('No encontramos una cuenta staff con ese correo. Verifica la dirección e inténtalo de nuevo.')
         return
       }
-      if (values.staff.some((member) => member.id === id)) {
+      if (values.staff.some((member) => member.id === staffMember.id)) {
         setStaffLookupError('Esa persona ya está asignada a este evento.')
         return
       }
 
       setValues((current) => ({
         ...current,
-        staff: [...current.staff, { id, email }],
+        staff: [...current.staff, { ...staffMember, email }],
       }))
       setStaffEmail('')
     } catch (error) {
@@ -534,13 +534,17 @@ function EventForm({ event, isOnline, isSaving, onSubmit, onCancel }) {
             <ul className="admin-event-form__staff-list" aria-label="Equipo de acceso asignado">
               {values.staff.map((member) => (
                 <li key={member.id}>
-                  <span>{member.email || `Staff asignado · ${member.id.slice(0, 8)}…`}</span>
+                  <span>
+                    {member.fullName
+                      ? `${member.fullName}${member.email ? ` · ${member.email}` : ''}`
+                      : member.email || `Staff asignado · ${member.id.slice(0, 8)}…`}
+                  </span>
                   <button
                     className="admin-event-form__remove-staff"
                     type="button"
                     onClick={() => removeStaff(member.id)}
                     disabled={isSaving || isFindingStaff}
-                    aria-label={`Quitar ${member.email || 'persona staff'}`}
+                    aria-label={`Quitar ${member.fullName || member.email || 'persona staff'}`}
                   >
                     Quitar
                   </button>
@@ -582,7 +586,9 @@ function EventForm({ event, isOnline, isSaving, onSubmit, onCancel }) {
             <dt>Equipo de acceso</dt>
             <dd>
               {values.staff.length
-                ? values.staff.map((member) => member.email || `Staff · ${member.id.slice(0, 8)}…`).join(', ')
+                ? values.staff
+                  .map((member) => member.fullName || member.email || `Staff · ${member.id.slice(0, 8)}…`)
+                  .join(', ')
                 : 'No has asignado staff'}
             </dd>
           </div>

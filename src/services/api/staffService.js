@@ -31,9 +31,26 @@ export async function findStaffByEmail(email) {
     }
     throw new Error(`No se pudo buscar la cuenta staff: ${error.message}`)
   }
-  if (data !== null && (typeof data !== 'string' || !UUID_PATTERN.test(data))) {
-    throw new Error('La búsqueda de staff devolvió un identificador inválido.')
+  if (!Array.isArray(data) || data.length > 1) {
+    throw new Error('La búsqueda de staff devolvió una respuesta inválida.')
+  }
+  if (data.length === 0) {
+    return null
   }
 
-  return data
+  const [staff] = data
+  if (
+    !staff
+    || typeof staff.id !== 'string'
+    || !UUID_PATTERN.test(staff.id)
+    || typeof staff.full_name !== 'string'
+    || !staff.full_name.trim()
+  ) {
+    throw new Error('La búsqueda de staff devolvió datos incompletos o inválidos.')
+  }
+
+  return {
+    id: staff.id,
+    fullName: staff.full_name.trim(),
+  }
 }
