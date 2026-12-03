@@ -43,6 +43,9 @@ function TicketPage() {
 
   const event = ticket?.event || ticket?.events || {}
   const isUsed = ticket?.status === 'used'
+  const canRate = isUsed
+    && event.starts_at
+    && new Date(event.starts_at).getTime() <= Date.now()
 
   return (
     <section className="ticket-page" aria-labelledby="ticket-page-title">
@@ -110,6 +113,12 @@ function TicketPage() {
               {isUsed ? 'Utilizada' : 'No utilizada'}
             </span>
           </div>
+          {canRate && (
+            <Link className="digital-ticket__rating-link" to={`/entradas/${ticket.id}/valoracion`}>
+              {ticket.rating ? 'Ver o actualizar valoración' : 'Valorar este evento'}
+              <span aria-hidden="true">→</span>
+            </Link>
+          )}
 
           <div className="digital-ticket__perforation" aria-hidden="true" />
 

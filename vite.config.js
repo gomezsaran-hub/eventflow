@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Colores compartidos entre el manifest y index.html (<meta name="theme-color">).
-const THEME_COLOR = '#1d4ed8'
-const BACKGROUND_COLOR = '#ffffff'
+const THEME_COLOR = '#b9382a'
+const BACKGROUND_COLOR = '#f7f7f5'
 
 export default defineConfig({
   plugins: [
@@ -13,9 +13,9 @@ export default defineConfig({
       // El service worker se actualiza solo cuando publicas una nueva versión.
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Starter PWA — Desarrollo Multiusuario / Multiplataforma',
-        short_name: 'Starter PWA',
-        description: 'Base común del curso para construir una Progressive Web App.',
+        name: 'EventFlow',
+        short_name: 'EventFlow',
+        description: 'Descubre eventos, lleva tus entradas digitales y vive cada experiencia.',
         lang: 'es',
         start_url: '/',
         scope: '/',

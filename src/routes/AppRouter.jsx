@@ -11,6 +11,7 @@ const EventDetailPage = lazy(() => import('../pages/EventDetailPage/EventDetailP
 const EnrollmentPage = lazy(() => import('../pages/EnrollmentPage/EnrollmentPage.jsx'))
 const MyTicketsPage = lazy(() => import('../pages/MyTicketsPage/MyTicketsPage.jsx'))
 const TicketPage = lazy(() => import('../pages/TicketPage/TicketPage.jsx'))
+const TicketRatingPage = lazy(() => import('../pages/TicketRatingPage/TicketRatingPage.jsx'))
 const AdminPage = lazy(() => import('../pages/AdminPage/AdminPage.jsx'))
 const AdminParticipantsPage = lazy(() =>
   import('../pages/AdminParticipantsPage/AdminParticipantsPage.jsx'),
@@ -54,6 +55,14 @@ function AppRouter() {
           element={
             <ProtectedRoute allowedRoles={['attendee']}>
               <TicketPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/entradas/:id/valoracion"
+          element={
+            <ProtectedRoute allowedRoles={['attendee']}>
+              <TicketRatingPage />
             </ProtectedRoute>
           }
         />

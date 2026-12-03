@@ -180,14 +180,36 @@ export async function checkInTicket(qrCode, eventId) {
 }
 
 export async function rateTicket(ticketId, rating, ratingComment = null) {
-  const { data, error } = await getSupabaseClient()
+  if (!navigator.onLine) {
+    throw new Error('Sin conexión: conecta tu dispositivo para guardar la valoración.')
+  }
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    throw new Error('Selecciona una valoración entre 1 y 5 estrellas.')
+  }
+
+  const supabase = getSupabaseClient()
+  const user = await getAuthenticatedUser(supabase, 'valorar este evento')
+  if (user.app_metadata?.role !== 'attendee') {
+    throw new Error('Solo un asistente puede valorar su entrada.')
+  }
+
+  const normalizedComment = ratingComment?.trim() || null
+  if (normalizedComment && normalizedComment.length > 1000) {
+    throw new Error('El comentario no puede superar los 1000 caracteres.')
+  }
+
+  const { data, error } = await supabase
     .from(TABLE_NAME)
-    .update({ rating, rating_comment: ratingComment })
+    .update({ rating, rating_comment: normalizedComment })
     .eq('id', ticketId)
+    .eq('user_id', user.id)
     .select()
     .single()
 
   if (error) {
+    if (error.code === '42501') {
+      throw new Error('Solo puedes valorar entradas usadas de eventos que ya ocurrieron.')
+    }
     throw new Error(`No se pudo guardar la valoración: ${error.message}`)
   }
 
