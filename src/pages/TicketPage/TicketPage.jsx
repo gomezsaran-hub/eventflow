@@ -15,22 +15,8 @@ import {
   getUserTicketCacheKey,
   saveTicketForUser,
 } from '../../storage/eventFlowStorage.js'
+import { formatDateTimeEsCo } from '../../utils/dateFormatting.js'
 import './TicketPage.css'
-
-function formatDate(value) {
-  if (!value || Number.isNaN(new Date(value).getTime())) {
-    return 'Fecha por confirmar'
-  }
-
-  return new Intl.DateTimeFormat('es-CO', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(value))
-}
 
 function TicketPage() {
   const { id: ticketId } = useParams()
@@ -116,7 +102,7 @@ function TicketPage() {
             <div className="digital-ticket__event-info">
               <p className="digital-ticket__eyebrow">TU EVENTO</p>
               <h1 id="ticket-page-title">{event.title || 'Evento'}</h1>
-              <p className="digital-ticket__date">{formatDate(event.starts_at)}</p>
+              <p className="digital-ticket__date">{formatDateTimeEsCo(event.starts_at)}</p>
               <p className="digital-ticket__location">{event.location || 'Ubicación por confirmar'}</p>
             </div>
             <span className={`digital-ticket__status${isUsed ? ' digital-ticket__status--used' : ''}`}>
@@ -151,7 +137,7 @@ function TicketPage() {
             {isUsed && ticket.checked_in_at && (
               <div className="digital-ticket__checkin">
                 <span>INGRESO REGISTRADO</span>
-                <strong>{formatDate(ticket.checked_in_at)}</strong>
+                <strong>{formatDateTimeEsCo(ticket.checked_in_at)}</strong>
               </div>
             )}
           </footer>

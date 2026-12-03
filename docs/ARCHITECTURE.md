@@ -79,6 +79,8 @@ UI
 - Supabase aplica las políticas **RLS** y consulta **PostgreSQL**.
 - El resultado se guarda en el **estado** de la página y la **interfaz** se actualiza.
 
+En el panel, el catálogo estático `src/data/venues.js` guarda los lugares seleccionados como texto en `events.location`, sin tablas adicionales. Las fechas se interpretan en `America/Bogota` y `src/utils/dateFormatting.js` centraliza su formato para toda la app.
+
 ```jsx
 import { useEffect, useState } from 'react'
 import { getItems } from '../../services/api/exampleService.js'

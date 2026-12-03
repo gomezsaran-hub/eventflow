@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import Alert from '../../components/Alert/Alert.jsx'
 import Button from '../../components/Button/Button.jsx'
-import EmptyState from '../../components/EmptyState/EmptyState.jsx'
 import ErrorState from '../../components/ErrorState/ErrorState.jsx'
 import LoadingState from '../../components/LoadingState/LoadingState.jsx'
 import OrganizerLayout from '../../components/OrganizerLayout/OrganizerLayout.jsx'
@@ -10,20 +9,9 @@ import StaleDataAlert from '../../components/StaleDataAlert/StaleDataAlert.jsx'
 import useOfflineQuery from '../../hooks/useOfflineQuery.js'
 import { createEvent, deleteEvent, getOrganizerEvents, updateEvent } from '../../services/api/eventsService.js'
 import { useAuth } from '../../state/AuthContext.jsx'
+import { formatDateTimeEsCo } from '../../utils/dateFormatting.js'
 import EventForm from './EventForm.jsx'
 import './AdminPage.css'
-
-function formatEventDate(value) {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) {
-    return 'Fecha por confirmar'
-  }
-
-  return new Intl.DateTimeFormat('es-CO', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date)
-}
 
 function EventRow({
   event,
@@ -49,7 +37,7 @@ function EventRow({
         <div className="admin-event-row__heading">
           <div>
             <h3>{event.title}</h3>
-            <p className="admin-event-row__meta">{formatEventDate(event.starts_at)} · {event.location}</p>
+            <p className="admin-event-row__meta">{formatDateTimeEsCo(event.starts_at)} · {event.location}</p>
           </div>
           <span className="admin-event-row__capacity">
             {event.capacity ? `Aforo ${event.capacity}` : 'Aforo abierto'}
@@ -89,6 +77,39 @@ function EventRow({
         )}
       </div>
     </article>
+  )
+}
+
+function GettingStarted({ onCreate }) {
+  const steps = [
+    ['01', 'Cuéntales qué vivirán', 'Escribe un nombre claro y una descripción que invite a participar.'],
+    ['02', 'Elige dónde y cuándo', 'Selecciona un recinto del catálogo o agrega una dirección propia.'],
+    ['03', 'Prepara el acceso', 'Define el aforo si aplica y asigna los UUID del equipo de staff.'],
+  ]
+
+  return (
+    <section className="admin-getting-started" aria-labelledby="admin-getting-started-title">
+      <div className="admin-getting-started__intro">
+        <span className="admin-getting-started__mark" aria-hidden="true">EF</span>
+        <div>
+          <p className="admin-page__eyebrow">TU PRIMER EVENTO</p>
+          <h2 id="admin-getting-started-title">Empieza con estos pasos</h2>
+          <p>En pocos minutos tendrás la información lista para compartir con tus asistentes.</p>
+        </div>
+      </div>
+      <ol className="admin-getting-started__steps">
+        {steps.map(([number, title, description]) => (
+          <li key={number}>
+            <span>{number}</span>
+            <div>
+              <strong>{title}</strong>
+              <p>{description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <Button onClick={onCreate}>Crear mi primer evento</Button>
+    </section>
   )
 }
 
@@ -224,21 +245,8 @@ function AdminPage() {
       {errorMessage && !events && (
         <ErrorState message={errorMessage} onRetry={refresh} retrying={isLoading} />
       )}
-      {!events && !isLoading && !errorMessage && (
-        <EmptyState
-          title="Aún no tienes eventos"
-          description="Crea tu primer evento y aquí podrás administrar sus datos y participantes."
-          actionLabel="Crear evento"
-          onAction={startCreate}
-        />
-      )}
-      {events?.length === 0 && !isLoading && (
-        <EmptyState
-          title="Aún no tienes eventos"
-          description="Crea tu primer evento y aquí podrás administrar sus datos y participantes."
-          actionLabel="Crear evento"
-          onAction={startCreate}
-        />
+      {!isLoading && (events?.length === 0 || (!events && !errorMessage)) && (
+        <GettingStarted onCreate={startCreate} />
       )}
       {events?.length > 0 && (
         <section className="admin-page__events" id="participantes" aria-labelledby="admin-events-title">

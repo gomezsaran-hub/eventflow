@@ -1,19 +1,6 @@
 import { Link } from 'react-router'
+import { formatDateTimeEsCo } from '../../utils/dateFormatting.js'
 import './TicketCard.css'
-
-function formatTicketDate(value) {
-  if (!value || Number.isNaN(new Date(value).getTime())) {
-    return 'Fecha por confirmar'
-  }
-
-  return new Intl.DateTimeFormat('es-CO', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(value))
-}
 
 function TicketCard({ ticket }) {
   const event = ticket.event || ticket.events || {}
@@ -25,7 +12,7 @@ function TicketCard({ ticket }) {
       <div className="ticket-card__content">
         <div className="ticket-card__eyebrow">ENTRADA DIGITAL</div>
         <h3 className="ticket-card__title">{event.title || 'Evento'}</h3>
-        <p className="ticket-card__date">{formatTicketDate(event.starts_at)}</p>
+        <p className="ticket-card__date">{formatDateTimeEsCo(event.starts_at)}</p>
         <p className="ticket-card__location">{event.location || 'Ubicación por confirmar'}</p>
       </div>
       <div className="ticket-card__side">

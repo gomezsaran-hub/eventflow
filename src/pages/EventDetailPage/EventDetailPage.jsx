@@ -8,23 +8,8 @@ import LoadingState from '../../components/LoadingState/LoadingState.jsx'
 import StaleDataAlert from '../../components/StaleDataAlert/StaleDataAlert.jsx'
 import useOfflineQuery from '../../hooks/useOfflineQuery.js'
 import { getEvent } from '../../services/api/eventsService.js'
+import { formatDateTimeEsCo } from '../../utils/dateFormatting.js'
 import './EventDetailPage.css'
-
-function formatEventDate(value) {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) {
-    return 'Fecha por confirmar'
-  }
-
-  return new Intl.DateTimeFormat('es-CO', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(date)
-}
 
 function EventDetailPage() {
   const { id } = useParams()
@@ -82,7 +67,7 @@ function EventDetailPage() {
             <dl className="event-detail__facts">
               <div>
                 <dt>Fecha y hora</dt>
-                <dd>{formatEventDate(event.starts_at)}</dd>
+                <dd>{formatDateTimeEsCo(event.starts_at)}</dd>
               </div>
               <div>
                 <dt>Lugar</dt>

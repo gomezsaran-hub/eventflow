@@ -1,24 +1,6 @@
 import { Link } from 'react-router'
+import { formatDateTimeEsCo } from '../../utils/dateFormatting.js'
 import './EventCard.css'
-
-function formatEventDate(value) {
-  if (!value) {
-    return 'Fecha por confirmar'
-  }
-
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) {
-    return 'Fecha por confirmar'
-  }
-
-  return new Intl.DateTimeFormat('es-CO', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(date)
-}
 
 function EventCard({ event }) {
   const eventPath = `/eventos/${event.id}`
@@ -38,7 +20,7 @@ function EventCard({ event }) {
       <div className="event-card__body">
         <div className="event-card__meta">
           <span className="event-card__category">{event.category || 'Evento'}</span>
-          <span className="event-card__date">{formatEventDate(event.starts_at)}</span>
+          <span className="event-card__date">{formatDateTimeEsCo(event.starts_at)}</span>
         </div>
         <h3 className="event-card__title">{event.title}</h3>
         <p className="event-card__description">{event.description}</p>

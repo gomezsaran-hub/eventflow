@@ -9,6 +9,7 @@ import StaleDataAlert from '../../components/StaleDataAlert/StaleDataAlert.jsx'
 import useOfflineQuery from '../../hooks/useOfflineQuery.js'
 import { getOrganizerEventParticipants } from '../../services/api/ticketsService.js'
 import { useAuth } from '../../state/AuthContext.jsx'
+import { formatDateTimeEsCo } from '../../utils/dateFormatting.js'
 import './AdminParticipantsPage.css'
 
 const FILTERS = [
@@ -16,21 +17,6 @@ const FILTERS = [
   { value: 'not_used', label: 'No utilizada' },
   { value: 'used', label: 'Utilizada' },
 ]
-
-function formatCheckInDate(value) {
-  if (!value) {
-    return 'Sin ingreso'
-  }
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) {
-    return 'Fecha no disponible'
-  }
-
-  return new Intl.DateTimeFormat('es-CO', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date)
-}
 
 function AdminParticipantsPage() {
   const { id } = useParams()
@@ -163,7 +149,9 @@ function AdminParticipantsPage() {
                             {participant.status === 'used' ? 'Utilizada' : 'No utilizada'}
                           </span>
                         </td>
-                        <td data-label="Fecha y hora de ingreso">{formatCheckInDate(participant.checked_in_at)}</td>
+                        <td data-label="Fecha y hora de ingreso">
+                          {formatDateTimeEsCo(participant.checked_in_at, 'Sin ingreso')}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
